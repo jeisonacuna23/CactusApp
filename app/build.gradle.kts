@@ -20,7 +20,7 @@ android {
 
         externalNativeBuild {
             cmake {
-                arguments "-DANDROID_STL=c++_static"
+                arguments += listOf("-DANDROID_STL=c++_static")
                 cppFlags += "-std=c++17"
             }
         }
