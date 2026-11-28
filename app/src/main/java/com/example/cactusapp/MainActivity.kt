@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
@@ -33,6 +34,9 @@ fun ChatScreen() {
     var inputText by remember { mutableStateOf("") }
     var responseText by remember { mutableStateOf("") }
     var isLoading by remember { mutableStateOf(false) }
+    
+    // Scope seguro para corrutinas en Compose
+    val scope = rememberCoroutineScope()
 
     Column(
         modifier = Modifier
@@ -57,13 +61,18 @@ fun ChatScreen() {
         
         Button(
             onClick = {
-                isLoading = true
-                kotlinx.coroutines.GlobalScope.launch(Dispatchers.Main) {
-                    val response = withContext(Dispatchers.IO) {
-                        CactusBridge.nativeComplete(inputText)
+                if (inputText.isNotBlank()) {
+                    isLoading = true
+                    scope.launch(Dispatchers.IO) {
+                        // Llamada nativa en segundo plano
+                        val response = CactusBridge.nativeComplete(inputText)
+                        
+                        // Actualizar UI en el hilo principal
+                        withContext(Dispatchers.Main) {
+                            responseText = response
+                            isLoading = false
+                        }
                     }
-                    responseText = response
-                    isLoading = false
                 }
             },
             enabled = !isLoading && inputText.isNotBlank()
