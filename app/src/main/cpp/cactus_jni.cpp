@@ -6,6 +6,24 @@
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "CactusJNI", __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "CactusJNI", __VA_ARGS__)
 
+// Definición de herramientas para el agente (formato JSON)
+static const char* TOOLS_JSON = R"json([
+  {
+    "name": "generar_ui_compose",
+    "description": "Genera un snippet de código Jetpack Compose UI basado en una descripción.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "descripcion": {
+          "type": "string",
+          "description": "Descripción detallada del componente UI a generar."
+        }
+      },
+      "required": ["descripcion"]
+    }
+  }
+])json";
+
 extern "C" {
 
 JNIEXPORT jint JNICALL
@@ -30,7 +48,8 @@ JNIEXPORT jint JNICALL
 Java_com_example_cactusapp_CactusBridge_nativeInit(JNIEnv* env, jclass clazz, jstring systemPrompt) {
     const char* prompt = env->GetStringUTFChars(systemPrompt, nullptr);
     
-    int result = cactus_init(prompt, nullptr, nullptr);
+    // Pasamos el JSON de herramientas en lugar de nullptr
+    int result = cactus_init(prompt, TOOLS_JSON, nullptr);
     
     env->ReleaseStringUTFChars(systemPrompt, prompt);
     
@@ -39,7 +58,7 @@ Java_com_example_cactusapp_CactusBridge_nativeInit(JNIEnv* env, jclass clazz, js
         return -1;
     }
     
-    LOGI("Model initialized");
+    LOGI("Model initialized with tools");
     return 0;
 }
 
