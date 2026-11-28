@@ -1,0 +1,17 @@
+# Binarios de Cactus (el workflow los descarga)
+app/src/main/assets/*.cact
+app/src/main/cpp/lib/
+
+# Archivos de build
+build/
+app/build/
+.gradle/
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Script de setup (solo local)
+setup_termux.sh
